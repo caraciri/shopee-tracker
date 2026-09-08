@@ -34,16 +34,22 @@
       const prev = prevMap.get(id);
       const changed = prev && stripMeta(prev) !== stripMeta(row);
       const isNew = !prev;
-      const isEdited = id && editingId && id === editingId;
+      const isEdited = Boolean(id && editingId && id === editingId);
 
-      if (!prev && key === SHEETS_KEY) {
-        return { ...row };
+      // Baris yang sedang diedit SELALU diberi timestamp baru,
+      // termasuk baris yang berasal dari cache Sheets.
+      if (isEdited) {
+        return {
+          ...row,
+          createdAt: row.createdAt || prev?.createdAt || now,
+          updatedAt: now
+        };
       }
 
       return {
         ...row,
         createdAt: row.createdAt || prev?.createdAt || (isNew ? now : ''),
-        updatedAt: isNew ? '' : (isEdited || changed ? now : (row.updatedAt || prev?.updatedAt || ''))
+        updatedAt: isNew ? '' : (changed ? now : (row.updatedAt || prev?.updatedAt || ''))
       };
     });
   }
