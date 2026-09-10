@@ -93,10 +93,28 @@
     }).format(date);
   }
 
+  function removeInputTime() {
+    const table = document.querySelector('#table table');
+    if (!table) return;
+
+    // inputTime bukan tanggal iklan dan bukan timestamp terakhir edit.
+    // Hapus tampilan waktu input lama dari bawah kolom Tanggal.
+    table.querySelectorAll('tbody tr td:first-child').forEach((cell) => {
+      const br = cell.querySelector('br');
+      if (!br) return;
+      const next = br.nextElementSibling;
+      if (next && next.tagName === 'SPAN' && next.style.fontSize === '9px') {
+        br.remove();
+        next.remove();
+      }
+    });
+  }
+
   function patchTable() {
     const table = document.querySelector('#table table');
     if (!table) return;
 
+    removeInputTime();
     table.querySelectorAll('.last-edit-head,.last-edit-cell').forEach((element) => element.remove());
 
     table.querySelectorAll('tbody tr').forEach((row) => {
