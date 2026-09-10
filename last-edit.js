@@ -2,8 +2,6 @@
   'use strict';
 
   const EDIT_STORE = 'meta_shopee_last_edit_v1';
-  const STORE = 'meta_shopee_tracker_v4';
-  const SHEETS_KEY = 'meta_shopee_sheets_data_v4';
   let editingId = null;
 
   function parse(value, fallback) {
@@ -39,6 +37,42 @@
     return map[rowKey(entry)] || entry.updatedAt || '';
   }
 
+  function installCompactActions() {
+    if (document.getElementById('compact-actions-style')) return;
+    const style = document.createElement('style');
+    style.id = 'compact-actions-style';
+    style.textContent = `
+      #table .btn-edit,
+      #table .btn-danger[data-del] {
+        width: 28px;
+        height: 28px;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0 !important;
+        line-height: 1;
+        vertical-align: middle;
+      }
+      #table .btn-edit::before {
+        content: '\\270E';
+        font-size: 16px;
+      }
+      #table .btn-danger[data-del]::before {
+        content: '\\1F5D1';
+        font-size: 14px;
+      }
+      #table .last-edit-inline {
+        font-size: 9px;
+        color: var(--m);
+        margin-top: 3px;
+        white-space: nowrap;
+        line-height: 1.2;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   function removeInputTime() {
     const table = document.querySelector('#table table');
     if (!table) return;
@@ -54,6 +88,7 @@
   }
 
   function patchTable() {
+    installCompactActions();
     const table = document.querySelector('#table table');
     if (!table) return;
     removeInputTime();
@@ -70,7 +105,6 @@
       const info = document.createElement('div');
       info.className = 'last-edit-inline';
       info.textContent = 'Edit: ' + text;
-      info.style.cssText = 'font-size:9px;color:var(--m);margin-top:3px;white-space:nowrap;line-height:1.2;';
       actionCell.appendChild(info);
     });
   }
