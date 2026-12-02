@@ -152,6 +152,10 @@
 
   function token() { return (secret || localStorage.getItem(TOKEN_KEY) || '').trim(); }
 
+  function validScriptUrl(value) {
+    return typeof window.isValidAppsScriptUrl === 'function' && window.isValidAppsScriptUrl(value);
+  }
+
   async function post(data) {
     const currentToken = token();
     if (!currentToken) throw new Error('Token belum diisi');
@@ -164,7 +168,7 @@
   async function saveTest() {
     const url = val('url');
     const inputToken = val('token');
-    if (!url.includes('script.google.com')) return toast('⚠ URL tidak valid', 'error');
+    if (!validScriptUrl(url)) return toast('⚠ Gunakan URL HTTPS Apps Script yang valid (script.google.com/macros/s/.../exec)', 'error');
     if (!inputToken) return toast('⚠ Isi token dulu', 'error');
     scriptUrl = url;
     secret = inputToken;
