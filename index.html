@@ -25,7 +25,8 @@
         <li>Buka <a href="https://sheets.new" target="_blank">sheets.new</a> dan buat spreadsheet baru</li>
         <li>Paste isi <code>apps-script.gs</code> v1.4 ke Apps Script</li>
         <li>Deploy sebagai <code>Web App</code></li>
-        <li>Paste URL Web App dan token rahasia di bawah ini.</li>
+        <li>Backend Apps Script harus mendukung <code>action: "load"</code> melalui <code>doPost</code> agar token tidak dikirim di URL.</li>
+        <li>Paste URL Web App dan token rahasia di bawah ini. Token hanya disimpan selama tab terbuka; masukkan kembali setelah reload.</li>
       </ol>
       <div class="row mt-12">
         <input class="url-input" id="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
@@ -113,7 +114,8 @@
 
   <div class="toast" id="toast"></div>
   <script src="url-validation.js?v=1"></script>
-  <script src="app.js?v=18"></script>
+  <script src="api-transport.js?v=1"></script>
+  <script src="app.js?v=19"></script>
   <script src="last-edit.js?v=4"></script>
 </body>
 </html>

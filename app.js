@@ -4,14 +4,15 @@
   const STORE = 'meta_shopee_tracker_v4';
   const URL_KEY = 'meta_shopee_script_url';
   const SHEETS_KEY = 'meta_shopee_sheets_data_v4';
-  const TOKEN_KEY = 'meta_shopee_secret_token';
+  const LEGACY_TOKEN_KEY = 'meta_shopee_secret_token';
   const LIMIT = 10;
   const STATUSES = ['SCALE', 'HOLD', 'WATCH', 'KILL'];
 
+  localStorage.removeItem(LEGACY_TOKEN_KEY);
   let entries = parse(localStorage.getItem(STORE), []);
   let sheets = parse(localStorage.getItem(SHEETS_KEY), []);
   let scriptUrl = localStorage.getItem(URL_KEY) || '';
-  let secret = localStorage.getItem(TOKEN_KEY) || '';
+  let secret = '';
   let range = '7days';
   let showAll = false;
   let chart = null;
@@ -115,7 +116,7 @@
         $('token').value = secret;
         badge('connected');
       } else {
-        badge('error', 'Token belum diisi');
+        badge('', 'Masukkan token untuk sync');
       }
     }
 
@@ -150,7 +151,7 @@
     $('sync-label').textContent = label || ({ connected: 'Terhubung ke Sheets', error: 'Gagal terhubung', syncing: 'Menyimpan...', '': 'Belum terhubung' }[state] || 'Belum terhubung');
   }
 
-  function token() { return (secret || localStorage.getItem(TOKEN_KEY) || '').trim(); }
+  function token() { return secret.trim(); }
 
   function validScriptUrl(value) {
     return typeof window.isValidAppsScriptUrl === 'function' && window.isValidAppsScriptUrl(value);
@@ -159,7 +160,9 @@
   async function post(data) {
     const currentToken = token();
     if (!currentToken) throw new Error('Token belum diisi');
-    const response = await fetch(scriptUrl, { method: 'POST', body: JSON.stringify({ ...data, token: currentToken }), headers: { 'Content-Type': 'text/plain' } });
+    if (!validScriptUrl(scriptUrl)) throw new Error('URL Apps Script tidak valid');
+    const request = window.buildAppsScriptRequest(scriptUrl, data, currentToken);
+    const response = await fetch(request.url, request.init);
     const json = await response.json();
     if (json.status !== 'ok') throw new Error(json.message || 'Gagal');
     return json;
@@ -176,7 +179,7 @@
     try {
       await post({ action: 'test' });
       localStorage.setItem(URL_KEY, scriptUrl);
-      localStorage.setItem(TOKEN_KEY, secret);
+      localStorage.removeItem(LEGACY_TOKEN_KEY);
       $('history-card').style.display = 'block';
       $('btn-close').style.display = 'inline-flex';
       badge('connected');
@@ -236,9 +239,7 @@
     status.textContent = 'Mengambil data...';
     badge('syncing', 'Memuat histori...');
     try {
-      const response = await fetch(`${scriptUrl}?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}&token=${encodeURIComponent(currentToken)}`);
-      const json = await response.json();
-      if (json.status !== 'ok') throw new Error(json.message || 'Gagal fetch');
+      const json = await post({ action: 'load', startDate: start, endDate: end });
       sheets = (json.data || []).map(norm);
       localStorage.setItem(SHEETS_KEY, JSON.stringify(sheets));
       showAll = false;
